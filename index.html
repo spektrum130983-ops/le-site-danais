@@ -10,13 +10,10 @@
   <style>
     :root {
       --bg-gradient: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 50%, #e0f2fe 100%);
-      --surface: rgba(255, 255, 255, 0.9);
-      --primary: #ec4899;
       --primary-grad: linear-gradient(135deg, #f472b6, #a855f7);
       --primary-hover: linear-gradient(135deg, #ec4899, #9333ea);
       --text: #3b2d4a;
       --text-muted: #7c6a92;
-      --border: #f5d0fe;
       --shadow: 0 10px 25px rgba(236, 72, 153, 0.14);
     }
 
@@ -363,24 +360,24 @@
 <body>
 
   <header>
-    <div class="badge-top">🛡️ Mode Enfant Activé • Galeries Esthétiques HD 🌸</div>
+    <div class="badge-top">🛡️ Mode Enfant Activé • Photos Primées HD 🌸</div>
     <h1>✨ Le site d'Anaïs ✨</h1>
-    <p>Des milliers de beaux fonds d'écran triés sur le volet pour ton écran !</p>
+    <p>Des centaines de superbes photos et illustrations sélectionnées pour ton écran !</p>
 
     <form class="search-container" id="searchForm">
-      <input type="text" id="searchInput" placeholder="Ex: chaton, ciel rose, anime, fleurs, espace, kawaii..." autocomplete="off">
+      <input type="text" id="searchInput" placeholder="Ex: chaton, ciel rose, fleurs, aurore boréale, papillon, plage..." autocomplete="off">
       <button type="submit">Chercher 💖</button>
     </form>
 
     <div class="filters" id="categoryFilters">
-      <button class="chip active" data-sub="wallpapers+aesthetic+MinimalWallpaper" data-query="">✨ Les plus beaux</button>
-      <button class="chip" data-sub="aesthetic" data-query="pink pastel sky clouds">🌸 Aesthetic & Rose</button>
-      <button class="chip" data-sub="Eyebleach+aww" data-query="kitten cat">🐱 Chatons mignons</button>
-      <button class="chip" data-sub="MinimalWallpaper" data-query="">🎨 Minimaliste & Pastel</button>
-      <button class="chip" data-sub="EarthPorn+SkyPorn" data-query="sunset aurora">🌌 Ciel & Aurores</button>
-      <button class="chip" data-sub="Eyebleach+aww" data-query="puppy dog">🐶 Chiots trop mignons</button>
-      <button class="chip" data-sub="wallpapers" data-query="anime studio ghibli">✨ Dessin & Anime</button>
-      <button class="chip" data-sub="EarthPorn" data-query="beach ocean turquoise">🏝️ Plage & Océan</button>
+      <button class="chip active" data-query="sunset landscape colorful" data-featured="1">✨ Les plus beaux</button>
+      <button class="chip" data-query="pink cherry blossom flowers" data-featured="1">🌸 Fleurs & Rose</button>
+      <button class="chip" data-query="kitten cute cat" data-featured="0">🐱 Chatons mignons</button>
+      <button class="chip" data-query="aurora borealis milky way stars" data-featured="1">🌌 Ciel & Aurores</button>
+      <button class="chip" data-query="puppy cute dog" data-featured="0">🐶 Chiots trop mignons</button>
+      <button class="chip" data-query="butterfly colorful nature" data-featured="1">🦋 Papillons</button>
+      <button class="chip" data-query="tropical beach turquoise ocean" data-featured="1">🏝️ Plage & Océan</button>
+      <button class="chip" data-query="pastel clouds rainbow sky" data-featured="0">🌈 Nuages & Arc-en-ciel</button>
       <button class="chip chip-fav" id="favFilterBtn">❤️ Mes favoris (<span id="favCount">0</span>)</button>
     </div>
   </header>
@@ -389,7 +386,7 @@
     <div class="status" id="statusMsg">Chargement de tes beaux fonds d'écran... ✨</div>
     <div class="gallery" id="gallery"></div>
     <div class="load-more-wrap">
-      <button class="btn-more" id="loadMoreBtn">Charger 50 images de plus ✨</button>
+      <button class="btn-more" id="loadMoreBtn">Voir plus de fonds d'écran ✨</button>
     </div>
   </main>
 
@@ -421,11 +418,11 @@
     const favCountSpan = document.getElementById('favCount');
     const favFilterBtn = document.getElementById('favFilterBtn');
 
-    let currentSub = 'wallpapers+aesthetic+MinimalWallpaper';
-    let currentQuery = '';
-    let nextAfter = null;
+    let currentQuery = 'sunset landscape colorful';
+    let useFeaturedOnly = true;
+    let currentOffset = 0;
     let showingFavorites = false;
-    let favorites = JSON.parse(localStorage.getItem('anais_wallpapers_favs_v2') || '[]');
+    let favorites = JSON.parse(localStorage.getItem('anais_wallpapers_favs_v3') || '[]');
 
     updateFavCount();
 
@@ -440,8 +437,8 @@
       'gun', 'fusil', 'pistolet', 'knife', 'couteau', 'kill', 'tuer', 'murder',
       'meurtre', 'suicide', 'drug', 'drogue', 'alcohol', 'alcool', 'cigarette',
       'smoking', 'fumer', 'horror', 'horreur', 'scary', 'effrayant', 'demon', 'démon',
-      'skull', 'crâne', 'skeleton', 'squelette', 'torture', 'abuse', 'abus', 'babe',
-      'model', 'girl', 'woman', 'femme', 'fille', 'body', 'corps', 'boobs', 'ass'
+      'skull', 'crâne', 'skeleton', 'squelette', 'torture', 'abuse', 'abus',
+      'diagram', 'chart', 'map', 'carte', 'grave', 'tomb', 'cemetery', 'cimetière'
     ];
 
     function isTextSafe(text) {
@@ -456,18 +453,17 @@
     const frToEn = {
       'chat': 'cat', 'chats': 'cats', 'chaton': 'kitten', 'chatons': 'kittens',
       'chien': 'dog', 'chiens': 'dogs', 'chiot': 'puppy', 'chiots': 'puppies',
-      'fleur': 'flowers', 'fleurs': 'flowers', 'rose': 'pink aesthetic',
-      'foret': 'forest', 'forêt': 'forest', 'montagne': 'mountain',
-      'mer': 'ocean', 'plage': 'beach', 'espace': 'space galaxy',
-      'galaxie': 'galaxy', 'étoiles': 'stars', 'etoiles': 'stars',
-      'coucher de soleil': 'sunset', 'neige': 'snow', 'lune': 'moon',
+      'fleur': 'flowers', 'fleurs': 'colorful flowers', 'rose': 'pink flowers aesthetic',
+      'foret': 'magical forest', 'forêt': 'magical forest', 'montagne': 'mountain landscape',
+      'mer': 'turquoise ocean', 'plage': 'tropical beach', 'espace': 'nebula galaxy stars',
+      'galaxie': 'milky way galaxy', 'étoiles': 'starry night sky', 'etoiles': 'starry night sky',
+      'coucher de soleil': 'colorful sunset', 'neige': 'winter snow landscape', 'lune': 'full moon night',
       'papillon': 'butterfly', 'papillons': 'butterflies', 'cheval': 'horse',
       'chevaux': 'horses', 'lapin': 'bunny rabbit', 'panda': 'panda',
       'renard': 'fox', 'dauphin': 'dolphin', 'arc en ciel': 'rainbow',
-      'nuage': 'clouds', 'nuages': 'pastel clouds', 'mignon': 'cute',
-      'violet': 'purple', 'bleu': 'blue', 'licorne': 'unicorn',
-      'ciel rose': 'pink sky', 'pastel': 'pastel', 'kawaii': 'kawaii cute',
-      'anime': 'anime aesthetic', 'manga': 'anime scenery'
+      'nuage': 'colorful clouds', 'nuages': 'sunset clouds', 'mignon': 'cute animal',
+      'violet': 'purple flowers', 'bleu': 'blue ocean sky', 'licorne': 'unicorn art',
+      'ciel rose': 'pink sunset sky', 'pastel': 'pastel sky', 'aurore': 'aurora borealis'
     };
 
     function translateQuery(q) {
@@ -488,7 +484,7 @@
         favorites.push(item);
         btnElement.textContent = '❤️';
       }
-      localStorage.setItem('anais_wallpapers_favs_v2', JSON.stringify(favorites));
+      localStorage.setItem('anais_wallpapers_favs_v3', JSON.stringify(favorites));
       updateFavCount();
 
       if (showingFavorites) {
@@ -540,6 +536,30 @@
       gallery.appendChild(card);
     }
 
+    async function queryWikimedia(searchTerm, offset, featuredOnly) {
+      // On cible en priorité les "Quality images" et "Featured pictures" (photos primées esthétiques)
+      const qualityFilter = featuredOnly ? 'incategory:"Quality_images"' : '';
+      const exclusions = '-incategory:Nudity -incategory:Erotica -incategory:Human_anatomy -incategory:Medical_images -incategory:Violence -incategory:Weapons -incategory:War -incategory:Diagrams -incategory:Maps';
+      const fullQuery = `filetype:bitmap ${searchTerm} ${qualityFilter} ${exclusions}`.trim();
+
+      const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
+      endpoint.searchParams.set('action', 'query');
+      endpoint.searchParams.set('generator', 'search');
+      endpoint.searchParams.set('gsrsearch', fullQuery);
+      endpoint.searchParams.set('gsrnamespace', '6');
+      endpoint.searchParams.set('gsrlimit', '50');
+      endpoint.searchParams.set('gsroffset', offset);
+      endpoint.searchParams.set('prop', 'imageinfo|categories');
+      endpoint.searchParams.set('iiprop', 'url|size|mime');
+      endpoint.searchParams.set('iiurlwidth', '800');
+      endpoint.searchParams.set('cllimit', '15');
+      endpoint.searchParams.set('format', 'json');
+      endpoint.searchParams.set('origin', '*');
+
+      const res = await fetch(endpoint.toString());
+      return await res.json();
+    }
+
     async function fetchWallpapers(reset = true) {
       showingFavorites = false;
 
@@ -552,41 +572,25 @@
       }
 
       if (reset) {
-        nextAfter = null;
+        currentOffset = 0;
         gallery.innerHTML = '';
         statusMsg.style.display = 'block';
-        statusMsg.textContent = 'Chargement de dizaines de beaux fonds d\'écran... ✨';
+        statusMsg.textContent = 'Recherche des plus belles photos HD... ✨';
         loadMoreBtn.style.display = 'none';
       }
 
       const translated = translateQuery(currentQuery);
-      let url;
-
-      // Récupération de 80 posts par requête depuis des galeries esthétiques SFW
-      if (translated) {
-        url = new URL(`https://www.reddit.com/r/${currentSub}/search.json`);
-        url.searchParams.set('q', `${translated} nsfw:no`);
-        url.searchParams.set('restrict_sr', '1');
-        url.searchParams.set('sort', 'top');
-        url.searchParams.set('t', 'all');
-        url.searchParams.set('limit', '80');
-        url.searchParams.set('raw_json', '1');
-      } else {
-        url = new URL(`https://www.reddit.com/r/${currentSub}/top.json`);
-        url.searchParams.set('t', 'month');
-        url.searchParams.set('limit', '80');
-        url.searchParams.set('raw_json', '1');
-      }
-
-      if (nextAfter) {
-        url.searchParams.set('after', nextAfter);
-      }
 
       try {
-        const res = await fetch(url.toString());
-        const json = await res.json();
+        let data = await queryWikimedia(translated, currentOffset, useFeaturedOnly);
 
-        if (!json.data || !json.data.children || json.data.children.length === 0) {
+        // Si le filtre "Quality images" donne trop peu de résultats sur un mot précis, on élargit automatiquement
+        if ((!data.query || !data.query.pages) && useFeaturedOnly && reset) {
+          useFeaturedOnly = false;
+          data = await queryWikimedia(translated, 0, false);
+        }
+
+        if (!data.query || !data.query.pages) {
           if (reset) {
             statusMsg.textContent = `Aucune image trouvée pour "${currentQuery}" 🥺 Essaie un autre mot !`;
           }
@@ -594,37 +598,33 @@
           return;
         }
 
-        nextAfter = json.data.after;
-
-        const validImages = json.data.children
-          .map(c => c.data)
-          .filter(post => {
-            // Double sécurité enfant : exclusion stricte over_18 + filtrage titre
-            if (post.over_18) return false;
-            if (!isTextSafe(post.title)) return false;
-            if (!post.preview || !post.preview.images || !post.preview.images[0]) return false;
-
-            const src = post.preview.images[0].source;
-            if (!src || src.width < 800 || src.height < 500) return false;
+        const pages = Object.values(data.query.pages);
+        const validImages = pages
+          .filter(p => {
+            if (!p.imageinfo || !p.imageinfo[0]) return false;
+            const info = p.imageinfo[0];
+            // Uniquement vraies photos JPEG/PNG/WEBP (pas de PDF/TIFF/SVG)
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(info.mime)) return false;
+            // Format paysage ou écran large (ratio agréable pour fond d'écran)
+            if (info.width < 1000 || info.height < 600) return false;
+            if (!isTextSafe(p.title)) return false;
+            if (p.categories && p.categories.some(cat => !isTextSafe(cat.title))) return false;
             return true;
           })
-          .map(post => {
-            const imgObj = post.preview.images[0];
-            const resolutions = imgObj.resolutions || [];
-            // Miniature nette (~640px à 960px) pour un affichage rapide
-            const goodThumb = resolutions.find(r => r.width >= 640) || imgObj.source;
+          .map(p => {
+            const info = p.imageinfo[0];
             return {
-              id: post.id,
-              thumb: goodThumb.url,
-              full: imgObj.source.url,
-              width: imgObj.source.width,
-              height: imgObj.source.height
+              id: p.pageid,
+              thumb: info.thumburl || info.url,
+              full: info.url,
+              width: info.width,
+              height: info.height
             };
           });
 
         if (validImages.length === 0) {
           if (reset) {
-            statusMsg.textContent = `Pas de fond d'écran trouvé pour "${currentQuery}". Essaie un autre thème !`;
+            statusMsg.textContent = `Pas de grand fond d'écran trouvé pour "${currentQuery}". Essaie un autre thème !`;
           }
           loadMoreBtn.style.display = 'none';
           return;
@@ -633,7 +633,8 @@
         statusMsg.style.display = 'none';
         validImages.forEach(item => createCard(item));
 
-        if (nextAfter) {
+        if (data.continue && data.continue.gsroffset) {
+          currentOffset = data.continue.gsroffset;
           loadMoreBtn.style.display = 'inline-block';
         } else {
           loadMoreBtn.style.display = 'none';
@@ -660,9 +661,8 @@
       const val = searchInput.value.trim();
       if (!val) return;
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      // Recherche élargie sur toutes les galeries esthétiques + mignonnes
-      currentSub = 'wallpapers+wallpaper+aesthetic+MinimalWallpaper+Eyebleach+EarthPorn+SkyPorn';
       currentQuery = val;
+      useFeaturedOnly = true;
       fetchWallpapers(true);
     });
 
@@ -670,13 +670,13 @@
       fetchWallpapers(false);
     });
 
-    document.querySelectorAll('.chip[data-sub]').forEach(chip => {
+    document.querySelectorAll('.chip[data-query]').forEach(chip => {
       chip.addEventListener('click', () => {
         document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
         searchInput.value = '';
-        currentSub = chip.dataset.sub;
         currentQuery = chip.dataset.query;
+        useFeaturedOnly = chip.dataset.featured === '1';
         fetchWallpapers(true);
       });
     });
