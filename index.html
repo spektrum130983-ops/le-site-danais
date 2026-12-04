@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le site d'Anaïs — Fonds d'écran HD</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-hover: #222630;
+      --primary: #e879f9;
+      --primary-hover: #d946ef;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2e3340;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+      background: radial-gradient(circle at top, #261830 0%, var(--bg) 70%);
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #f5d0fe, #e879f9, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 1.05rem;
+    }
+
+    .search-container {
+      max-width: 650px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+      background: var(--surface);
+      padding: 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .search-container input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-container button {
+      background: var(--primary);
+      color: #0f1115;
+      font-weight: 700;
+      border: none;
+      padding: 0.75rem 1.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .search-container button:hover {
+      background: var(--primary-hover);
+    }
+
+    .filters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip:hover, .chip.active {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .status {
+      text-align: center;
+      color: var(--text-muted);
+      margin: 2rem 0;
+      font-size: 1rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface);
+      aspect-ratio: 16 / 10;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+      border-color: var(--primary);
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.2s;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 1rem;
+    }
+
+    .card:hover .card-overlay {
+      opacity: 1;
+    }
+
+    .res-badge {
+      font-size: 0.75rem;
+      background: rgba(0,0,0,0.6);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-dl {
+      background: var(--primary);
+      color: #0f1115;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.4rem 0.9rem;
+      border-radius: 8px;
+    }
+
+    .load-more-wrap {
+      text-align: center;
+      margin: 2.5rem 0;
+    }
+
+    .btn-more {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.8rem 2rem;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-more:hover {
+      border-color: var(--primary);
+    }
+
+    /* Modale aperçu plein écran */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1.5rem;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 90vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .modal-content img {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .modal-close {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Le site d'Anaïs</h1>
+    <p>Trouve et télécharge tes fonds d'écran haute définition</p>
+
+    <form class="search-container" id="searchForm">
+      <input type="text" id="searchInput" placeholder="Ex: chat, forêt, espace, coucher de soleil, anime..." autocomplete="off">
+      <button type="submit">Rechercher</button>
+    </form>
+
+    <div class="filters" id="ratioFilters">
+      <button class="chip active" data-ratio="">Tous les formats</button>
+      <button class="chip" data-ratio="16x9,16x10">Ordinateur (16:9)</button>
+      <button class="chip" data-ratio="9x16,9x18">Téléphone (Vertical)</button>
+      <button class="chip" data-tag="nature">Nature</button>
+      <button class="chip" data-tag="minimalism">Minimaliste</button>
+      <button class="chip" data-tag="cute">Mignon</button>
+      <button class="chip" data-tag="space">Espace</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="status" id="statusMsg">Chargement des fonds d'écran...</div>
+    <div class="gallery" id="gallery"></div>
+    <div class="load-more-wrap">
+      <button class="btn-more" id="loadMoreBtn">Charger plus d'images</button>
+    </div>
+  </main>
+
+  <div class="modal" id="previewModal">
+    <div class="modal-content">
+      <img id="modalImg" src="" alt="Aperçu fond d'écran">
+      <div class="modal-actions">
+        <span id="modalInfo" style="color: var(--text-muted); font-size: 0.9rem;"></span>
+        <a id="modalDownload" href="#" target="_blank" class="btn-dl" style="padding: 0.6rem 1.4rem; font-size: 0.95rem;">Ouvrir en taille réelle (HD)</a>
+        <button class="modal-close" id="closeModal">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const gallery = document.getElementById('gallery');
+    const statusMsg = document.getElementById('statusMsg');
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    const modal = document.getElementById('previewModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalInfo = document.getElementById('modalInfo');
+    const modalDownload = document.getElementById('modalDownload');
+
+    let currentQuery = '';
+    let currentRatio = '';
+    let currentPage = 1;
+
+    // Dictionnaire simple FR -> EN pour de meilleurs résultats sur Wallhaven
+    const frToEn = {
+      'chat': 'cat', 'chats': 'cats', 'chien': 'dog', 'chiens': 'dogs',
+      'foret': 'forest', 'forêt': 'forest', 'montagne': 'mountain', 'montagnes': 'mountains',
+      'mer': 'sea', 'plage': 'beach', 'espace': 'space', 'galaxie': 'galaxy',
+      'fleur': 'flower', 'fleurs': 'flowers', 'voiture': 'car', 'voitures': 'cars',
+      'ville': 'city', 'nuit': 'night', 'coucher de soleil': 'sunset',
+      'neige': 'snow', 'automne': 'autumn', 'printemps': 'spring', 'été': 'summer',
+      'hiver': 'winter', 'lune': 'moon', 'étoiles': 'stars', 'etoiles': 'stars',
+      'papillon': 'butterfly', 'cheval': 'horse', 'loup': 'wolf', 'renard': 'fox',
+      'pluie': 'rain', 'nuage': 'clouds', 'nuages': 'clouds', 'mignon': 'cute',
+      'rose': 'pink', 'bleu': 'blue', 'noir': 'dark', 'violet': 'purple'
+    };
+
+    function translateQuery(q) {
+      const clean = q.trim().toLowerCase();
+      return frToEn[clean] || clean;
+    }
+
+    async function fetchWallpapers(reset = true) {
+      if (reset) {
+        currentPage = 1;
+        gallery.innerHTML = '';
+        statusMsg.style.display = 'block';
+        statusMsg.textContent = 'Recherche des plus beaux fonds d\'écran...';
+        loadMoreBtn.style.display = 'none';
+      }
+
+      const translated = translateQuery(currentQuery);
+      // Utilisation d'un proxy CORS public pour interroger l'API Wallhaven depuis GitHub Pages
+      const apiUrl = new URL('https://wallhaven.cc/api/v1/search');
+      if (translated) apiUrl.searchParams.set('q', translated);
+      if (currentRatio) apiUrl.searchParams.set('ratios', currentRatio);
+      apiUrl.searchParams.set('purity', '100'); // Uniquement contenu tout public (SFW)
+      apiUrl.searchParams.set('sorting', translated ? 'relevance' : 'toplist');
+      apiUrl.searchParams.set('page', currentPage);
+
+      const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl.toString())}`;
+
+      try {
+        const res = await fetch(proxyUrl);
+        const wrapper = await res.json();
+        const data = JSON.parse(wrapper.contents);
+
+        if (!data.data || data.data.length === 0) {
+          if (reset) statusMsg.textContent = `Aucun fond d'écran trouvé pour "${currentQuery}". Essaie un mot en anglais !`;
+          loadMoreBtn.style.display = 'none';
+          return;
+        }
+
+        statusMsg.style.display = 'none';
+
+        data.data.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <img src="${item.thumbs.large}" alt="Fond d'écran ${item.resolution}" loading="lazy">
+            <div class="card-overlay">
+              <span class="res-badge">${item.resolution}</span>
+              <a href="${item.path}" target="_blank" class="btn-dl" onclick="event.stopPropagation()">Télécharger</a>
+            </div>
+          `;
+          card.addEventListener('click', () => openModal(item));
+          gallery.appendChild(card);
+        });
+
+        if (data.meta && currentPage < data.meta.last_page) {
+          loadMoreBtn.style.display = 'inline-block';
+        } else {
+          loadMoreBtn.style.display = 'none';
+        }
+
+      } catch (err) {
+        console.error(err);
+        statusMsg.textContent = "Oups, impossible de charger les images pour le moment. Réessaie dans quelques secondes.";
+      }
+    }
+
+    function openModal(item) {
+      modalImg.src = item.thumbs.original;
+      modalInfo.textContent = `Résolution : ${item.resolution} • Taille : ${(item.file_size / 1024 / 1024).toFixed(1)} Mo`;
+      modalDownload.href = item.path;
+      modal.classList.add('open');
+    }
+
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      currentQuery = searchInput.value;
+      fetchWallpapers(true);
+    });
+
+    loadMoreBtn.addEventListener('click', () => {
+      currentPage++;
+      fetchWallpapers(false);
+    });
+
+    // Gestion des filtres rapides
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        if (chip.dataset.ratio !== undefined) {
+          document.querySelectorAll('.chip[data-ratio]').forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          currentRatio = chip.dataset.ratio;
+          fetchWallpapers(true);
+        } else if (chip.dataset.tag) {
+          searchInput.value = chip.textContent;
+          currentQuery = chip.dataset.tag;
+          fetchWallpapers(true);
+        }
+      });
+    });
+
+    // Chargement initial des tendances
+    fetchWallpapers(true);
+  </script>
+</body>
+</html>
