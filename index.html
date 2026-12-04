@@ -3,28 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Le site d'Anaïs — Fonds d'écran HD</title>
+  <title>✨ Le site d'Anaïs — Fonds d'écran ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f1115;
-      --surface: #181b22;
-      --surface-hover: #222630;
-      --primary: #e879f9;
-      --primary-hover: #d946ef;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --border: #2e3340;
+      --bg-gradient: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 50%, #e0f2fe 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --primary: #ec4899;
+      --primary-grad: linear-gradient(135deg, #f472b6, #a855f7);
+      --primary-hover: linear-gradient(135deg, #ec4899, #9333ea);
+      --text: #3b2d4a;
+      --text-muted: #7c6a92;
+      --border: #f5d0fe;
+      --shadow: 0 10px 25px rgba(236, 72, 153, 0.14);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Quicksand', sans-serif;
     }
 
     body {
-      background-color: var(--bg);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -34,35 +39,57 @@
     header {
       padding: 3rem 1.5rem 2rem;
       text-align: center;
-      background: radial-gradient(circle at top, #261830 0%, var(--bg) 70%);
+      position: relative;
+    }
+
+    .badge-top {
+      display: inline-block;
+      background: #ffffff;
+      color: #d946ef;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(217, 70, 239, 0.15);
+      margin-bottom: 1rem;
+      border: 1px solid #fae8ff;
     }
 
     h1 {
-      font-size: 2.5rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2.3rem, 5vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
       margin-bottom: 0.5rem;
-      background: linear-gradient(135deg, #f5d0fe, #e879f9, #a855f7);
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(236, 72, 153, 0.12));
     }
 
     header p {
       color: var(--text-muted);
       margin-bottom: 2rem;
-      font-size: 1.05rem;
+      font-size: 1.1rem;
+      font-weight: 600;
     }
 
     .search-container {
-      max-width: 650px;
+      max-width: 640px;
       margin: 0 auto;
       display: flex;
       gap: 0.5rem;
-      background: var(--surface);
-      padding: 0.5rem;
+      background: #ffffff;
+      padding: 0.45rem;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      border: 2px solid #f5d0fe;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .search-container:focus-within {
+      border-color: #ec4899;
+      transform: translateY(-2px);
     }
 
     .search-container input {
@@ -71,86 +98,109 @@
       border: none;
       color: var(--text);
       padding: 0.75rem 1.25rem;
-      font-size: 1rem;
+      font-size: 1.05rem;
+      font-weight: 600;
       outline: none;
     }
 
+    .search-container input::placeholder {
+      color: #b8a7cc;
+    }
+
     .search-container button {
-      background: var(--primary);
-      color: #0f1115;
-      font-weight: 700;
+      background: var(--primary-grad);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
       border: none;
       padding: 0.75rem 1.75rem;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.2s;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+      transition: transform 0.15s, filter 0.2s;
     }
 
     .search-container button:hover {
       background: var(--primary-hover);
+      transform: scale(1.03);
     }
 
     .filters {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 1.25rem;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+      max-width: 850px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.4rem 1rem;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid #f3e8ff;
+      color: var(--text);
+      padding: 0.5rem 1.15rem;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.92rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s;
+      box-shadow: 0 3px 10px rgba(168, 85, 247, 0.08);
+      transition: all 0.2s ease;
     }
 
     .chip:hover, .chip.active {
-      background: var(--surface-hover);
-      color: var(--text);
-      border-color: var(--primary);
+      background: var(--primary-grad);
+      color: #ffffff;
+      border-color: transparent;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(236, 72, 153, 0.25);
+    }
+
+    .chip-fav {
+      border-color: #fbcfe8;
+      color: #db2777;
     }
 
     main {
       flex: 1;
-      max-width: 1400px;
+      max-width: 1360px;
       width: 100%;
       margin: 0 auto;
-      padding: 1.5rem;
+      padding: 1rem 1.5rem 3rem;
     }
 
     .status {
       text-align: center;
       color: var(--text-muted);
-      margin: 2rem 0;
-      font-size: 1rem;
+      margin: 2.5rem 0;
+      font-size: 1.15rem;
+      font-weight: 700;
     }
 
     .gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.5rem;
     }
 
     .card {
       position: relative;
-      border-radius: 14px;
+      border-radius: 22px;
       overflow: hidden;
-      background: var(--surface);
+      background: #ffffff;
       aspect-ratio: 16 / 10;
       cursor: pointer;
-      border: 1px solid var(--border);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      border: 3px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(139, 92, 246, 0.12);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
     }
 
     .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
-      border-color: var(--primary);
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 16px 32px rgba(236, 72, 153, 0.22);
+      border-color: #f472b6;
     }
 
     .card img {
@@ -160,10 +210,33 @@
       display: block;
     }
 
+    .fav-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      transition: transform 0.2s;
+      z-index: 2;
+    }
+
+    .fav-btn:hover {
+      transform: scale(1.15);
+    }
+
     .card-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%);
+      background: linear-gradient(to top, rgba(59, 45, 74, 0.85) 0%, transparent 55%);
       opacity: 0;
       transition: opacity 0.2s;
       display: flex;
@@ -177,48 +250,59 @@
     }
 
     .res-badge {
-      font-size: 0.75rem;
-      background: rgba(0,0,0,0.6);
-      padding: 0.25rem 0.6rem;
-      border-radius: 6px;
-      backdrop-filter: blur(4px);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
     }
 
     .btn-dl {
-      background: var(--primary);
-      color: #0f1115;
+      background: var(--primary-grad);
+      color: #ffffff;
       text-decoration: none;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      padding: 0.4rem 0.9rem;
-      border-radius: 8px;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(236, 72, 153, 0.35);
     }
 
     .load-more-wrap {
       text-align: center;
-      margin: 2.5rem 0;
+      margin: 2.5rem 0 1rem;
     }
 
     .btn-more {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.8rem 2rem;
+      background: #ffffff;
+      color: #db2777;
+      border: 2px solid #f472b6;
+      padding: 0.85rem 2.2rem;
       border-radius: 999px;
-      font-size: 0.95rem;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
       cursor: pointer;
+      box-shadow: var(--shadow);
       display: none;
+      transition: all 0.2s;
     }
 
     .btn-more:hover {
-      border-color: var(--primary);
+      background: var(--primary-grad);
+      color: #ffffff;
+      border-color: transparent;
+      transform: translateY(-2px);
     }
 
     /* Modale aperçu plein écran */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.9);
+      background: rgba(46, 26, 71, 0.85);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -231,73 +315,95 @@
     }
 
     .modal-content {
-      max-width: 90vw;
-      max-height: 90vh;
+      background: #ffffff;
+      padding: 1.25rem;
+      border-radius: 26px;
+      max-width: 92vw;
+      max-height: 92vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 1rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+      border: 3px solid #f5d0fe;
     }
 
     .modal-content img {
       max-width: 100%;
-      max-height: 78vh;
-      border-radius: 10px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+      max-height: 72vh;
+      border-radius: 16px;
+      object-fit: contain;
     }
 
     .modal-actions {
       display: flex;
-      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
       align-items: center;
     }
 
     .modal-close {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.6rem 1.25rem;
-      border-radius: 8px;
+      background: #f3e8ff;
+      color: #6b21a8;
+      font-weight: 700;
+      border: none;
+      padding: 0.65rem 1.4rem;
+      border-radius: 999px;
       cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Le site d'Anaïs</h1>
-    <p>Trouve et télécharge tes fonds d'écran haute définition</p>
+    <div class="badge-top">🌸 Collection spéciale fonds d'écran HD 🌸</div>
+    <h1>✨ Le site d'Anaïs ✨</h1>
+    <p>Choisis ton thème préféré et télécharge tes plus beaux fonds d'écran !</p>
 
     <form class="search-container" id="searchForm">
-      <input type="text" id="searchInput" placeholder="Ex: chat, forêt, espace, coucher de soleil, anime..." autocomplete="off">
-      <button type="submit">Rechercher</button>
+      <input type="text" id="searchInput" placeholder="Tape un mot : chaton, fleurs, licorne, ciel rose, panda..." autocomplete="off">
+      <button type="submit">Chercher 💖</button>
     </form>
 
-    <div class="filters" id="ratioFilters">
-      <button class="chip active" data-ratio="">Tous les formats</button>
-      <button class="chip" data-ratio="16x9,16x10">Ordinateur (16:9)</button>
-      <button class="chip" data-ratio="9x16,9x18">Téléphone (Vertical)</button>
-      <button class="chip" data-tag="nature">Nature</button>
-      <button class="chip" data-tag="minimalism">Minimaliste</button>
-      <button class="chip" data-tag="cute">Mignon</button>
-      <button class="chip" data-tag="space">Espace</button>
+    <div class="filters" id="categoryFilters">
+      <button class="chip active" data-query="colorful aesthetic nature">✨ Tendances</button>
+      <button class="chip" data-query="cute kitten cat">🐱 Chatons</button>
+      <button class="chip" data-query="pink cherry blossom flowers">🌸 Fleurs & Rose</button>
+      <button class="chip" data-query="aurora borealis galaxy stars">🌌 Ciel & Étoiles</button>
+      <button class="chip" data-query="cute puppy dog">🐶 Chiots</button>
+      <button class="chip" data-query="pastel sunset beach ocean">🌅 Couchers de soleil</button>
+      <button class="chip" data-query="butterfly forest magic">🦋 Papillons</button>
+      <button class="chip chip-fav" id="favFilterBtn">❤️ Mes favoris (<span id="favCount">0</span>)</button>
     </div>
   </header>
 
   <main>
-    <div class="status" id="statusMsg">Chargement des fonds d'écran...</div>
+    <div class="status" id="statusMsg">Chargement de tes fonds d'écran... ✨</div>
     <div class="gallery" id="gallery"></div>
     <div class="load-more-wrap">
-      <button class="btn-more" id="loadMoreBtn">Charger plus d'images</button>
+      <button class="btn-more" id="loadMoreBtn">Voir plus d'images ✨</button>
     </div>
   </main>
+
+  <footer>
+    Fait avec 💖 pour Anaïs
+  </footer>
 
   <div class="modal" id="previewModal">
     <div class="modal-content">
       <img id="modalImg" src="" alt="Aperçu fond d'écran">
       <div class="modal-actions">
-        <span id="modalInfo" style="color: var(--text-muted); font-size: 0.9rem;"></span>
-        <a id="modalDownload" href="#" target="_blank" class="btn-dl" style="padding: 0.6rem 1.4rem; font-size: 0.95rem;">Ouvrir en taille réelle (HD)</a>
+        <span id="modalInfo" style="color: var(--text-muted); font-size: 0.95rem; font-weight: 700;"></span>
+        <a id="modalDownload" href="#" target="_blank" download class="btn-dl" style="padding: 0.65rem 1.5rem; font-size: 0.95rem;">Télécharger en HD ⬇️</a>
         <button class="modal-close" id="closeModal">Fermer</button>
       </div>
     </div>
@@ -313,23 +419,29 @@
     const modalImg = document.getElementById('modalImg');
     const modalInfo = document.getElementById('modalInfo');
     const modalDownload = document.getElementById('modalDownload');
+    const favCountSpan = document.getElementById('favCount');
+    const favFilterBtn = document.getElementById('favFilterBtn');
 
-    let currentQuery = '';
-    let currentRatio = '';
-    let currentPage = 1;
+    let currentQuery = 'colorful aesthetic nature';
+    let currentOffset = 0;
+    let showingFavorites = false;
+    let favorites = JSON.parse(localStorage.getItem('anais_wallpapers_favs') || '[]');
 
-    // Dictionnaire simple FR -> EN pour de meilleurs résultats sur Wallhaven
+    updateFavCount();
+
     const frToEn = {
-      'chat': 'cat', 'chats': 'cats', 'chien': 'dog', 'chiens': 'dogs',
-      'foret': 'forest', 'forêt': 'forest', 'montagne': 'mountain', 'montagnes': 'mountains',
-      'mer': 'sea', 'plage': 'beach', 'espace': 'space', 'galaxie': 'galaxy',
-      'fleur': 'flower', 'fleurs': 'flowers', 'voiture': 'car', 'voitures': 'cars',
-      'ville': 'city', 'nuit': 'night', 'coucher de soleil': 'sunset',
-      'neige': 'snow', 'automne': 'autumn', 'printemps': 'spring', 'été': 'summer',
-      'hiver': 'winter', 'lune': 'moon', 'étoiles': 'stars', 'etoiles': 'stars',
-      'papillon': 'butterfly', 'cheval': 'horse', 'loup': 'wolf', 'renard': 'fox',
-      'pluie': 'rain', 'nuage': 'clouds', 'nuages': 'clouds', 'mignon': 'cute',
-      'rose': 'pink', 'bleu': 'blue', 'noir': 'dark', 'violet': 'purple'
+      'chat': 'cute cat', 'chats': 'cute cats', 'chaton': 'cute kitten', 'chatons': 'cute kittens',
+      'chien': 'cute dog', 'chiens': 'cute dogs', 'chiot': 'cute puppy', 'chiots': 'cute puppies',
+      'fleur': 'pink flowers', 'fleurs': 'colorful flowers', 'rose': 'pink aesthetic',
+      'foret': 'magical forest', 'forêt': 'magical forest', 'montagne': 'mountain landscape',
+      'mer': 'turquoise ocean', 'plage': 'tropical beach', 'espace': 'colorful nebula galaxy',
+      'galaxie': 'galaxy stars', 'étoiles': 'starry night sky', 'etoiles': 'starry night sky',
+      'coucher de soleil': 'pink sunset', 'neige': 'winter snow', 'lune': 'full moon night',
+      'papillon': 'colorful butterfly', 'papillons': 'butterflies', 'cheval': 'horse nature',
+      'chevaux': 'horses', 'lapin': 'cute bunny rabbit', 'panda': 'cute panda',
+      'renard': 'cute fox', 'dauphin': 'dolphin ocean', 'arc en ciel': 'rainbow sky',
+      'nuage': 'pink clouds sky', 'nuages': 'pastel clouds', 'mignon': 'cute animal',
+      'violet': 'purple aesthetic', 'bleu': 'blue aesthetic', 'licorne': 'unicorn fantasy art'
     };
 
     function translateQuery(q) {
@@ -337,54 +449,131 @@
       return frToEn[clean] || clean;
     }
 
+    function updateFavCount() {
+      favCountSpan.textContent = favorites.length;
+    }
+
+    function toggleFavorite(item, btnElement) {
+      const idx = favorites.findIndex(f => f.id === item.id);
+      if (idx > -1) {
+        favorites.splice(idx, 1);
+        btnElement.textContent = '🤍';
+      } else {
+        favorites.push(item);
+        btnElement.textContent = '❤️';
+      }
+      localStorage.setItem('anais_wallpapers_favs', JSON.stringify(favorites));
+      updateFavCount();
+
+      if (showingFavorites) {
+        renderFavorites();
+      }
+    }
+
+    function renderFavorites() {
+      gallery.innerHTML = '';
+      loadMoreBtn.style.display = 'none';
+      if (favorites.length === 0) {
+        statusMsg.style.display = 'block';
+        statusMsg.textContent = "Tu n'as pas encore de favoris ! Clique sur le petit cœur 🤍 d'une image pour la garder ici.";
+        return;
+      }
+      statusMsg.style.display = 'none';
+      favorites.forEach(item => createCard(item));
+    }
+
+    function createCard(item) {
+      const isFav = favorites.some(f => f.id === item.id);
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const favBtn = document.createElement('button');
+      favBtn.className = 'fav-btn';
+      favBtn.title = 'Ajouter aux favoris';
+      favBtn.textContent = isFav ? '❤️' : '🤍';
+      favBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFavorite(item, favBtn);
+      });
+
+      card.innerHTML = `
+        <img src="${item.thumb}" alt="Fond d'écran" loading="lazy">
+        <div class="card-overlay">
+          <span class="res-badge">${item.width} × ${item.height}</span>
+          <a href="${item.full}" target="_blank" download class="btn-dl" onclick="event.stopPropagation()">Télécharger ⬇️</a>
+        </div>
+      `;
+      card.appendChild(favBtn);
+      card.addEventListener('click', () => openModal(item));
+      gallery.appendChild(card);
+    }
+
     async function fetchWallpapers(reset = true) {
+      showingFavorites = false;
       if (reset) {
-        currentPage = 1;
+        currentOffset = 0;
         gallery.innerHTML = '';
         statusMsg.style.display = 'block';
-        statusMsg.textContent = 'Recherche des plus beaux fonds d\'écran...';
+        statusMsg.textContent = 'Recherche des plus jolies images... ✨';
         loadMoreBtn.style.display = 'none';
       }
 
       const translated = translateQuery(currentQuery);
-      // Utilisation d'un proxy CORS public pour interroger l'API Wallhaven depuis GitHub Pages
-      const apiUrl = new URL('https://wallhaven.cc/api/v1/search');
-      if (translated) apiUrl.searchParams.set('q', translated);
-      if (currentRatio) apiUrl.searchParams.set('ratios', currentRatio);
-      apiUrl.searchParams.set('purity', '100'); // Uniquement contenu tout public (SFW)
-      apiUrl.searchParams.set('sorting', translated ? 'relevance' : 'toplist');
-      apiUrl.searchParams.set('page', currentPage);
-
-      const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl.toString())}`;
+      // API directe de Wikimedia Commons (100% compatible GitHub Pages, sans proxy)
+      const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
+      endpoint.searchParams.set('action', 'query');
+      endpoint.searchParams.set('generator', 'search');
+      endpoint.searchParams.set('gsrsearch', `filetype:bitmap ${translated}`);
+      endpoint.searchParams.set('gsrnamespace', '6');
+      endpoint.searchParams.set('gsrlimit', '24');
+      endpoint.searchParams.set('gsroffset', currentOffset);
+      endpoint.searchParams.set('prop', 'imageinfo');
+      endpoint.searchParams.set('iiprop', 'url|size');
+      endpoint.searchParams.set('iiurlwidth', '800');
+      endpoint.searchParams.set('format', 'json');
+      endpoint.searchParams.set('origin', '*');
 
       try {
-        const res = await fetch(proxyUrl);
-        const wrapper = await res.json();
-        const data = JSON.parse(wrapper.contents);
+        const res = await fetch(endpoint.toString());
+        const data = await res.json();
 
-        if (!data.data || data.data.length === 0) {
-          if (reset) statusMsg.textContent = `Aucun fond d'écran trouvé pour "${currentQuery}". Essaie un mot en anglais !`;
+        if (!data.query || !data.query.pages) {
+          if (reset) {
+            statusMsg.textContent = `Aucune image trouvée pour "${currentQuery}" 🥺 Essaie un autre mot !`;
+          }
+          loadMoreBtn.style.display = 'none';
+          return;
+        }
+
+        const pages = Object.values(data.query.pages);
+        const validImages = pages
+          .filter(p => p.imageinfo && p.imageinfo[0])
+          .map(p => {
+            const info = p.imageinfo[0];
+            return {
+              id: p.pageid,
+              thumb: info.thumburl || info.url,
+              full: info.url,
+              width: info.width,
+              height: info.height
+            };
+          })
+          // On garde uniquement les vraies photos/illustrations haute qualité (pas de petites icônes)
+          .filter(img => img.width >= 800 && img.height >= 500);
+
+        if (validImages.length === 0) {
+          if (reset) {
+            statusMsg.textContent = `Pas de grand fond d'écran trouvé pour "${currentQuery}". Essaie un autre thème !`;
+          }
           loadMoreBtn.style.display = 'none';
           return;
         }
 
         statusMsg.style.display = 'none';
+        validImages.forEach(item => createCard(item));
 
-        data.data.forEach(item => {
-          const card = document.createElement('div');
-          card.className = 'card';
-          card.innerHTML = `
-            <img src="${item.thumbs.large}" alt="Fond d'écran ${item.resolution}" loading="lazy">
-            <div class="card-overlay">
-              <span class="res-badge">${item.resolution}</span>
-              <a href="${item.path}" target="_blank" class="btn-dl" onclick="event.stopPropagation()">Télécharger</a>
-            </div>
-          `;
-          card.addEventListener('click', () => openModal(item));
-          gallery.appendChild(card);
-        });
-
-        if (data.meta && currentPage < data.meta.last_page) {
+        if (data.continue && data.continue.gsroffset) {
+          currentOffset = data.continue.gsroffset;
           loadMoreBtn.style.display = 'inline-block';
         } else {
           loadMoreBtn.style.display = 'none';
@@ -392,14 +581,14 @@
 
       } catch (err) {
         console.error(err);
-        statusMsg.textContent = "Oups, impossible de charger les images pour le moment. Réessaie dans quelques secondes.";
+        statusMsg.textContent = "Oups, petit souci de connexion. Réessaie dans un instant !";
       }
     }
 
     function openModal(item) {
-      modalImg.src = item.thumbs.original;
-      modalInfo.textContent = `Résolution : ${item.resolution} • Taille : ${(item.file_size / 1024 / 1024).toFixed(1)} Mo`;
-      modalDownload.href = item.path;
+      modalImg.src = item.thumb;
+      modalInfo.textContent = `Qualité HD : ${item.width} × ${item.height} pixels`;
+      modalDownload.href = item.full;
       modal.classList.add('open');
     }
 
@@ -408,32 +597,35 @@
 
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      currentQuery = searchInput.value;
+      const val = searchInput.value.trim();
+      if (!val) return;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      currentQuery = val;
       fetchWallpapers(true);
     });
 
     loadMoreBtn.addEventListener('click', () => {
-      currentPage++;
       fetchWallpapers(false);
     });
 
-    // Gestion des filtres rapides
-    document.querySelectorAll('.chip').forEach(chip => {
+    document.querySelectorAll('.chip[data-query]').forEach(chip => {
       chip.addEventListener('click', () => {
-        if (chip.dataset.ratio !== undefined) {
-          document.querySelectorAll('.chip[data-ratio]').forEach(c => c.classList.remove('active'));
-          chip.classList.add('active');
-          currentRatio = chip.dataset.ratio;
-          fetchWallpapers(true);
-        } else if (chip.dataset.tag) {
-          searchInput.value = chip.textContent;
-          currentQuery = chip.dataset.tag;
-          fetchWallpapers(true);
-        }
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        searchInput.value = '';
+        currentQuery = chip.dataset.query;
+        fetchWallpapers(true);
       });
     });
 
-    // Chargement initial des tendances
+    favFilterBtn.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      favFilterBtn.classList.add('active');
+      showingFavorites = true;
+      renderFavorites();
+    });
+
+    // Chargement initial
     fetchWallpapers(true);
   </script>
 </body>
