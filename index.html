@@ -360,7 +360,7 @@
 <body>
 
   <header>
-    <div class="badge-top">🛡️ Safebooru 100 % Tout Public • Fonds d'écran Anime & HD 🌸</div>
+    <div class="badge-top">🛡️ Mode Enfant Strict (General Only) • Fonds d'écran Anime & HD 🌸</div>
     <h1>✨ Le site d'Anaïs ✨</h1>
     <p>Recherche Naruto, Demon Slayer, Pokémon, Studio Ghibli, chatons, fleurs et plein d'autres !</p>
 
@@ -419,9 +419,9 @@
     const favFilterBtn = document.getElementById('favFilterBtn');
 
     let currentTag = 'scenery';
-    let currentPid = 0;
+    let currentPage = 1;
     let showingFavorites = false;
-    let favorites = JSON.parse(localStorage.getItem('anais_wallpapers_favs_v5') || '[]');
+    let favorites = JSON.parse(localStorage.getItem('anais_wallpapers_favs_v6') || '[]');
 
     updateFavCount();
 
@@ -436,7 +436,7 @@
       'fusil', 'knife', 'couteau', 'kill', 'tuer', 'murder', 'dead', 'mort',
       'suicide', 'drug', 'drogue', 'alcohol', 'alcool', 'cigarette', 'smoking',
       'horror', 'horreur', 'demon', 'démon', 'skull', 'crâne', 'bed', 'lit',
-      'shower', 'douche', 'bath', 'bain', 'onsen', 'kiss', 'bisou'
+      'shower', 'douche', 'bath', 'bain', 'onsen', 'kiss', 'bisou', 'navel'
     ];
 
     function isTextSafe(text) {
@@ -448,7 +448,7 @@
       });
     }
 
-    // Dictionnaire FR -> Tags exacts Safebooru
+    // Dictionnaire FR -> Tags exacts Danbooru
     const frToTag = {
       'naruto': 'naruto',
       'sasuke': 'uchiha_sasuke',
@@ -540,7 +540,7 @@
         favorites.push(item);
         btnElement.textContent = '❤️';
       }
-      localStorage.setItem('anais_wallpapers_favs_v5', JSON.stringify(favorites));
+      localStorage.setItem('anais_wallpapers_favs_v6', JSON.stringify(favorites));
       updateFavCount();
 
       if (showingFavorites) {
@@ -604,7 +604,7 @@
       }
 
       if (reset) {
-        currentPid = 0;
+        currentPage = 1;
         gallery.innerHTML = '';
         statusMsg.style.display = 'block';
         statusMsg.textContent = 'Recherche des plus beaux fonds d\'écran HD... ✨';
@@ -612,22 +612,19 @@
       }
 
       const tagFormatted = formatSearchTag(currentTag);
-      // Safebooru est une base 100 % tout public avec support CORS natif (json=1)
-      const tagsParam = `${tagFormatted} sort:score`;
+      // Danbooru autorise 2 tags gratuits sans compte : on combine le tag recherché + rating:general (100% enfant)
+      const tagsParam = `${tagFormatted} rating:general`;
 
-      const endpoint = new URL('https://safebooru.org/index.php');
-      endpoint.searchParams.set('page', 'dapi');
-      endpoint.searchParams.set('s', 'post');
-      endpoint.searchParams.set('q', 'index');
-      endpoint.searchParams.set('json', '1');
-      endpoint.searchParams.set('limit', '60');
-      endpoint.searchParams.set('pid', currentPid);
+      const endpoint = new URL('https://danbooru.donmai.us/posts.json');
       endpoint.searchParams.set('tags', tagsParam);
+      endpoint.searchParams.set('limit', '80');
+      endpoint.searchParams.set('page', currentPage);
 
       try {
+        // Appel direct à Danbooru (CORS officiellement activé sur danbooru.donmai.us)
         const res = await fetch(endpoint.toString());
-        const text = await res.text();
-        const posts = text ? JSON.parse(text) : [];
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const posts = await res.json();
 
         if (!Array.isArray(posts) || posts.length === 0) {
           if (reset) {
@@ -639,28 +636,25 @@
 
         const validImages = posts
           .filter(post => {
-            if (!isTextSafe(post.tags)) return false;
-            if (!post.directory || !post.image) return false;
-            if (post.width < 800 || post.height < 500) return false;
+            // Double vérification côté client : uniquement rating 'g' (General / Tout public)
+            if (post.rating !== 'g') return false;
+            if (!isTextSafe(post.tag_string)) return false;
+            if (!post.large_file_url || !post.file_url) return false;
+            if (!['jpg', 'jpeg', 'png', 'webp'].includes(post.file_ext)) return false;
+            if (post.image_width < 800 || post.image_height < 500) return false;
             return true;
           })
-          .map(post => {
-            const fullUrl = `https://safebooru.org/images/${post.directory}/${post.image}`;
-            const thumbUrl = post.sample
-              ? `https://safebooru.org/samples/${post.directory}/sample_${post.image.replace(/\.[^.]+$/, '.jpg')}`
-              : fullUrl;
-            return {
-              id: post.id,
-              thumb: thumbUrl,
-              full: fullUrl,
-              width: post.width,
-              height: post.height
-            };
-          });
+          .map(post => ({
+            id: post.id,
+            thumb: post.large_file_url,
+            full: post.file_url,
+            width: post.image_width,
+            height: post.image_height
+          }));
 
         if (validImages.length === 0) {
           if (reset) {
-            statusMsg.textContent = `Pas de grand fond d'écran trouvé pour "${currentTag}". Essaie un autre thème !`;
+            statusMsg.textContent = `Pas de grand fond d'écran adapté trouvé pour "${currentTag}". Essaie un autre thème !`;
           }
           loadMoreBtn.style.display = 'none';
           return;
@@ -701,7 +695,7 @@
     });
 
     loadMoreBtn.addEventListener('click', () => {
-      currentPid++;
+      currentPage++;
       fetchWallpapers(false);
     });
 
