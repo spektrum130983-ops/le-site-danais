@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>✨ Le site d'Anaïs — Fonds d'écran HD ✨</title>
+  <title>✨ Le site d'Anaïs — Fonds d'écran Anime & HD ✨</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@
       flex-wrap: wrap;
       gap: 0.55rem;
       margin-top: 1.4rem;
-      max-width: 920px;
+      max-width: 960px;
       margin-left: auto;
       margin-right: auto;
     }
@@ -360,30 +360,30 @@
 <body>
 
   <header>
-    <div class="badge-top">🛡️ Mode Enfant Activé • Photos Primées HD 🌸</div>
+    <div class="badge-top">🛡️ Mode Enfant Strict (Safe Only) • Fonds d'écran Anime & HD 🌸</div>
     <h1>✨ Le site d'Anaïs ✨</h1>
-    <p>Des centaines de superbes photos et illustrations sélectionnées pour ton écran !</p>
+    <p>Recherche Naruto, Demon Slayer, Pokemon, paysages magiques, chatons et plein d'autres !</p>
 
     <form class="search-container" id="searchForm">
-      <input type="text" id="searchInput" placeholder="Ex: chaton, ciel rose, fleurs, aurore boréale, papillon, plage..." autocomplete="off">
+      <input type="text" id="searchInput" placeholder="Tape un personnage ou thème : naruto, pikachu, totoro, chat, sakura..." autocomplete="off">
       <button type="submit">Chercher 💖</button>
     </form>
 
     <div class="filters" id="categoryFilters">
-      <button class="chip active" data-query="sunset landscape colorful" data-featured="1">✨ Les plus beaux</button>
-      <button class="chip" data-query="pink cherry blossom flowers" data-featured="1">🌸 Fleurs & Rose</button>
-      <button class="chip" data-query="kitten cute cat" data-featured="0">🐱 Chatons mignons</button>
-      <button class="chip" data-query="aurora borealis milky way stars" data-featured="1">🌌 Ciel & Aurores</button>
-      <button class="chip" data-query="puppy cute dog" data-featured="0">🐶 Chiots trop mignons</button>
-      <button class="chip" data-query="butterfly colorful nature" data-featured="1">🦋 Papillons</button>
-      <button class="chip" data-query="tropical beach turquoise ocean" data-featured="1">🏝️ Plage & Océan</button>
-      <button class="chip" data-query="pastel clouds rainbow sky" data-featured="0">🌈 Nuages & Arc-en-ciel</button>
+      <button class="chip active" data-tag="scenery">✨ Paysages Magiques</button>
+      <button class="chip" data-tag="naruto">🍥 Naruto</button>
+      <button class="chip" data-tag="kimetsu_no_yaiba">⚔️ Demon Slayer</button>
+      <button class="chip" data-tag="pokemon">⚡ Pokémon</button>
+      <button class="chip" data-tag="studio_ghibli">🌿 Studio Ghibli</button>
+      <button class="chip" data-tag="cat">🐱 Chats & Kawaii</button>
+      <button class="chip" data-tag="sakura">🌸 Fleurs de Sakura</button>
+      <button class="chip" data-tag="starry_sky">🌌 Ciel Étoilé</button>
       <button class="chip chip-fav" id="favFilterBtn">❤️ Mes favoris (<span id="favCount">0</span>)</button>
     </div>
   </header>
 
   <main>
-    <div class="status" id="statusMsg">Chargement de tes beaux fonds d'écran... ✨</div>
+    <div class="status" id="statusMsg">Chargement de tes fonds d'écran HD... ✨</div>
     <div class="gallery" id="gallery"></div>
     <div class="load-more-wrap">
       <button class="btn-more" id="loadMoreBtn">Voir plus de fonds d'écran ✨</button>
@@ -391,7 +391,7 @@
   </main>
 
   <footer>
-    Fait avec 💖 pour Anaïs • Navigation sécurisée
+    Fait avec 💖 pour Anaïs • Filtre enfant actif
   </footer>
 
   <div class="modal" id="previewModal">
@@ -418,27 +418,25 @@
     const favCountSpan = document.getElementById('favCount');
     const favFilterBtn = document.getElementById('favFilterBtn');
 
-    let currentQuery = 'sunset landscape colorful';
-    let useFeaturedOnly = true;
-    let currentOffset = 0;
+    let currentTag = 'scenery';
+    let currentPage = 1;
     let showingFavorites = false;
-    let favorites = JSON.parse(localStorage.getItem('anais_wallpapers_favs_v3') || '[]');
+    let favorites = JSON.parse(localStorage.getItem('anais_wallpapers_favs_v4') || '[]');
 
     updateFavCount();
 
-    // 🛡️ FILTRE ENFANT STRICT (FR + EN)
+    // 🛡️ FILTRE ENFANT STRICT (Mots bloqués dans la recherche et dans les tags d'images)
     const blockedWords = [
       'nu', 'nus', 'nue', 'nues', 'nude', 'nudity', 'naked', 'erotic', 'érotique',
       'sex', 'sexe', 'sexy', 'porn', 'xxx', 'nsfw', 'adult', 'adulte', 'lingerie',
-      'bikini', 'underwear', 'sous-vêtement', 'breast', 'sein', 'seins', 'poitrine',
-      'fesse', 'butt', 'penis', 'vagina', 'genital', 'anatomie', 'anatomy', 'medical',
-      'médical', 'surgery', 'chirurgie', 'corpse', 'cadavre', 'dead', 'mort', 'gore',
-      'blood', 'sang', 'violence', 'violent', 'war', 'guerre', 'weapon', 'arme',
-      'gun', 'fusil', 'pistolet', 'knife', 'couteau', 'kill', 'tuer', 'murder',
-      'meurtre', 'suicide', 'drug', 'drogue', 'alcohol', 'alcool', 'cigarette',
-      'smoking', 'fumer', 'horror', 'horreur', 'scary', 'effrayant', 'demon', 'démon',
-      'skull', 'crâne', 'skeleton', 'squelette', 'torture', 'abuse', 'abus',
-      'diagram', 'chart', 'map', 'carte', 'grave', 'tomb', 'cemetery', 'cimetière'
+      'bikini', 'swimsuit', 'maillot', 'underwear', 'pantsu', 'panties', 'bra',
+      'breast', 'breasts', 'cleavage', 'decollete', 'sein', 'seins', 'poitrine',
+      'butt', 'ass', 'thighs', 'ecchi', 'hentai', 'yaoi', 'yuri', 'loli', 'shota',
+      'gore', 'blood', 'sang', 'violence', 'violent', 'weapon', 'arme', 'gun',
+      'fusil', 'knife', 'couteau', 'kill', 'tuer', 'murder', 'dead', 'mort',
+      'suicide', 'drug', 'drogue', 'alcohol', 'alcool', 'cigarette', 'smoking',
+      'horror', 'horreur', 'demon', 'démon', 'skull', 'crâne', 'bed', 'lit',
+      'shower', 'douche', 'bath', 'bain', 'onsen', 'kiss', 'bisou', 'couple'
     ];
 
     function isTextSafe(text) {
@@ -450,25 +448,82 @@
       });
     }
 
-    const frToEn = {
-      'chat': 'cat', 'chats': 'cats', 'chaton': 'kitten', 'chatons': 'kittens',
-      'chien': 'dog', 'chiens': 'dogs', 'chiot': 'puppy', 'chiots': 'puppies',
-      'fleur': 'flowers', 'fleurs': 'colorful flowers', 'rose': 'pink flowers aesthetic',
-      'foret': 'magical forest', 'forêt': 'magical forest', 'montagne': 'mountain landscape',
-      'mer': 'turquoise ocean', 'plage': 'tropical beach', 'espace': 'nebula galaxy stars',
-      'galaxie': 'milky way galaxy', 'étoiles': 'starry night sky', 'etoiles': 'starry night sky',
-      'coucher de soleil': 'colorful sunset', 'neige': 'winter snow landscape', 'lune': 'full moon night',
-      'papillon': 'butterfly', 'papillons': 'butterflies', 'cheval': 'horse',
-      'chevaux': 'horses', 'lapin': 'bunny rabbit', 'panda': 'panda',
-      'renard': 'fox', 'dauphin': 'dolphin', 'arc en ciel': 'rainbow',
-      'nuage': 'colorful clouds', 'nuages': 'sunset clouds', 'mignon': 'cute animal',
-      'violet': 'purple flowers', 'bleu': 'blue ocean sky', 'licorne': 'unicorn art',
-      'ciel rose': 'pink sunset sky', 'pastel': 'pastel sky', 'aurore': 'aurora borealis'
+    // Dictionnaire FR -> Tags exacts pour des résultats parfaits
+    const frToTag = {
+      'naruto': 'naruto',
+      'sasuke': 'uchiha_sasuke',
+      'sakura': 'sakura',
+      'kakashi': 'hatake_kakashi',
+      'itachi': 'uchiha_itachi',
+      'demon slayer': 'kimetsu_no_yaiba',
+      'nezuko': 'kamado_nezuko',
+      'tanjiro': 'kamado_tanjirou',
+      'one piece': 'one_piece',
+      'luffy': 'monkey_d._luffy',
+      'pokemon': 'pokemon',
+      'pokémon': 'pokemon',
+      'pikachu': 'pikachu',
+      'evoli': 'eevee',
+      'évoli': 'eevee',
+      'totoro': 'tonari_no_totoro',
+      'ghibli': 'studio_ghibli',
+      'miyazaki': 'studio_ghibli',
+      'chat': 'cat',
+      'chats': 'cat',
+      'chaton': 'cat',
+      'chien': 'dog',
+      'chiot': 'dog',
+      'loup': 'wolf',
+      'renard': 'fox',
+      'lapin': 'rabbit',
+      'papillon': 'butterfly',
+      'fleur': 'flowers',
+      'fleurs': 'flowers',
+      'rose': 'pink',
+      'ciel': 'sky',
+      'ciel etoile': 'starry_sky',
+      'ciel étoilé': 'starry_sky',
+      'etoile': 'stars',
+      'étoile': 'stars',
+      'étoiles': 'stars',
+      'lune': 'moon',
+      'nuage': 'clouds',
+      'nuages': 'clouds',
+      'coucher de soleil': 'sunset',
+      'mer': 'ocean',
+      'plage': 'beach',
+      'foret': 'forest',
+      'forêt': 'forest',
+      'montagne': 'mountain',
+      'neige': 'snow',
+      'paysage': 'scenery',
+      'ville': 'city',
+      'nuit': 'night',
+      'espace': 'space',
+      'galaxie': 'galaxy',
+      'dragon': 'dragon',
+      'licorne': 'unicorn',
+      'magie': 'magic',
+      'princesse': 'princess',
+      'mignon': 'kawaii',
+      'kawaii': 'kawaii',
+      'hatsune miku': 'hatsune_miku',
+      'miku': 'hatsune_miku',
+      'spy x family': 'spy_x_family',
+      'anya': 'anya_forger',
+      'my hero academia': 'boku_no_hero_academia',
+      'jujutsu kaisen': 'jujutsu_kaisen',
+      'genshin': 'genshin_impact',
+      'genshin impact': 'genshin_impact',
+      'zelda': 'the_legend_of_zelda',
+      'mario': 'super_mario'
     };
 
-    function translateQuery(q) {
-      const clean = q.trim().toLowerCase();
-      return frToEn[clean] || clean;
+    function formatSearchTag(input) {
+      const clean = input.trim().toLowerCase();
+      if (frToTag[clean]) return frToTag[clean];
+      // Remplace les espaces par des underscores (format standard des tags HD)
+      return clean.replace(/\s+/g, '_');
     }
 
     function updateFavCount() {
@@ -484,7 +539,7 @@
         favorites.push(item);
         btnElement.textContent = '❤️';
       }
-      localStorage.setItem('anais_wallpapers_favs_v3', JSON.stringify(favorites));
+      localStorage.setItem('anais_wallpapers_favs_v4', JSON.stringify(favorites));
       updateFavCount();
 
       if (showingFavorites) {
@@ -520,7 +575,7 @@
 
       const img = document.createElement('img');
       img.src = item.thumb;
-      img.alt = "Fond d'écran";
+      img.alt = "Fond d'écran HD";
       img.loading = "lazy";
       img.onerror = () => card.remove();
 
@@ -536,95 +591,65 @@
       gallery.appendChild(card);
     }
 
-    async function queryWikimedia(searchTerm, offset, featuredOnly) {
-      // On cible en priorité les "Quality images" et "Featured pictures" (photos primées esthétiques)
-      const qualityFilter = featuredOnly ? 'incategory:"Quality_images"' : '';
-      const exclusions = '-incategory:Nudity -incategory:Erotica -incategory:Human_anatomy -incategory:Medical_images -incategory:Violence -incategory:Weapons -incategory:War -incategory:Diagrams -incategory:Maps';
-      const fullQuery = `filetype:bitmap ${searchTerm} ${qualityFilter} ${exclusions}`.trim();
-
-      const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
-      endpoint.searchParams.set('action', 'query');
-      endpoint.searchParams.set('generator', 'search');
-      endpoint.searchParams.set('gsrsearch', fullQuery);
-      endpoint.searchParams.set('gsrnamespace', '6');
-      endpoint.searchParams.set('gsrlimit', '50');
-      endpoint.searchParams.set('gsroffset', offset);
-      endpoint.searchParams.set('prop', 'imageinfo|categories');
-      endpoint.searchParams.set('iiprop', 'url|size|mime');
-      endpoint.searchParams.set('iiurlwidth', '800');
-      endpoint.searchParams.set('cllimit', '15');
-      endpoint.searchParams.set('format', 'json');
-      endpoint.searchParams.set('origin', '*');
-
-      const res = await fetch(endpoint.toString());
-      return await res.json();
-    }
-
     async function fetchWallpapers(reset = true) {
       showingFavorites = false;
 
-      if (!isTextSafe(currentQuery)) {
+      if (!isTextSafe(currentTag)) {
         gallery.innerHTML = '';
         loadMoreBtn.style.display = 'none';
         statusMsg.style.display = 'block';
-        statusMsg.textContent = "🛡️ Ce mot est bloqué par le filtre enfant. Essaie plutôt : chaton, fleurs, ciel rose ou plage ! ✨";
+        statusMsg.textContent = "🛡️ Ce mot est bloqué par le filtre enfant. Essaie plutôt : naruto, pikachu, totoro ou paysage ! ✨";
         return;
       }
 
       if (reset) {
-        currentOffset = 0;
+        currentPage = 1;
         gallery.innerHTML = '';
         statusMsg.style.display = 'block';
-        statusMsg.textContent = 'Recherche des plus belles photos HD... ✨';
+        statusMsg.textContent = 'Recherche des plus beaux fonds d\'écran HD... ✨';
         loadMoreBtn.style.display = 'none';
       }
 
-      const translated = translateQuery(currentQuery);
+      const tagFormatted = formatSearchTag(currentTag);
+      // rating:safe garantit côté serveur uniquement les images tout public (G / Safe)
+      const tagsParam = `rating:safe ${tagFormatted}`;
+
+      const endpoint = new URL('https://konachan.net/post.json');
+      endpoint.searchParams.set('tags', tagsParam);
+      endpoint.searchParams.set('limit', '60');
+      endpoint.searchParams.set('page', currentPage);
 
       try {
-        let data = await queryWikimedia(translated, currentOffset, useFeaturedOnly);
+        const res = await fetch(endpoint.toString());
+        const posts = await res.json();
 
-        // Si le filtre "Quality images" donne trop peu de résultats sur un mot précis, on élargit automatiquement
-        if ((!data.query || !data.query.pages) && useFeaturedOnly && reset) {
-          useFeaturedOnly = false;
-          data = await queryWikimedia(translated, 0, false);
-        }
-
-        if (!data.query || !data.query.pages) {
+        if (!Array.isArray(posts) || posts.length === 0) {
           if (reset) {
-            statusMsg.textContent = `Aucune image trouvée pour "${currentQuery}" 🥺 Essaie un autre mot !`;
+            statusMsg.textContent = `Aucun fond d'écran trouvé pour "${currentTag}" 🥺 Essaie un autre nom (ex: naruto, pikachu, sakura, sky) !`;
           }
           loadMoreBtn.style.display = 'none';
           return;
         }
 
-        const pages = Object.values(data.query.pages);
-        const validImages = pages
-          .filter(p => {
-            if (!p.imageinfo || !p.imageinfo[0]) return false;
-            const info = p.imageinfo[0];
-            // Uniquement vraies photos JPEG/PNG/WEBP (pas de PDF/TIFF/SVG)
-            if (!['image/jpeg', 'image/png', 'image/webp'].includes(info.mime)) return false;
-            // Format paysage ou écran large (ratio agréable pour fond d'écran)
-            if (info.width < 1000 || info.height < 600) return false;
-            if (!isTextSafe(p.title)) return false;
-            if (p.categories && p.categories.some(cat => !isTextSafe(cat.title))) return false;
+        const validImages = posts
+          .filter(post => {
+            // Double sécurité enfant : vérification stricte rating === 's' (Safe) + filtrage de tous les tags de l'image
+            if (post.rating !== 's') return false;
+            if (!isTextSafe(post.tags)) return false;
+            if (!post.sample_url || !post.file_url) return false;
             return true;
           })
-          .map(p => {
-            const info = p.imageinfo[0];
-            return {
-              id: p.pageid,
-              thumb: info.thumburl || info.url,
-              full: info.url,
-              width: info.width,
-              height: info.height
-            };
-          });
+          .map(post => ({
+            id: post.id,
+            thumb: post.sample_url,
+            full: post.file_url,
+            width: post.width,
+            height: post.height
+          }));
 
         if (validImages.length === 0) {
           if (reset) {
-            statusMsg.textContent = `Pas de grand fond d'écran trouvé pour "${currentQuery}". Essaie un autre thème !`;
+            statusMsg.textContent = `Pas de fond d'écran adapté trouvé pour "${currentTag}". Essaie un autre thème !`;
           }
           loadMoreBtn.style.display = 'none';
           return;
@@ -633,8 +658,7 @@
         statusMsg.style.display = 'none';
         validImages.forEach(item => createCard(item));
 
-        if (data.continue && data.continue.gsroffset) {
-          currentOffset = data.continue.gsroffset;
+        if (posts.length >= 60) {
           loadMoreBtn.style.display = 'inline-block';
         } else {
           loadMoreBtn.style.display = 'none';
@@ -661,22 +685,21 @@
       const val = searchInput.value.trim();
       if (!val) return;
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      currentQuery = val;
-      useFeaturedOnly = true;
+      currentTag = val;
       fetchWallpapers(true);
     });
 
     loadMoreBtn.addEventListener('click', () => {
+      currentPage++;
       fetchWallpapers(false);
     });
 
-    document.querySelectorAll('.chip[data-query]').forEach(chip => {
+    document.querySelectorAll('.chip[data-tag]').forEach(chip => {
       chip.addEventListener('click', () => {
         document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
         chip.classList.add('active');
         searchInput.value = '';
-        currentQuery = chip.dataset.query;
-        useFeaturedOnly = chip.dataset.featured === '1';
+        currentTag = chip.dataset.tag;
         fetchWallpapers(true);
       });
     });
