@@ -365,7 +365,7 @@
 <body>
 
   <header>
-    <div class="badge-top">🌸 Collection spéciale fonds d'écran HD 🌸</div>
+    <div class="badge-top">🛡️ Mode Enfant Activé • Fonds d'écran HD 🌸</div>
     <h1>✨ Le site d'Anaïs ✨</h1>
     <p>Choisis ton thème préféré et télécharge tes plus beaux fonds d'écran !</p>
 
@@ -395,7 +395,7 @@
   </main>
 
   <footer>
-    Fait avec 💖 pour Anaïs
+    Fait avec 💖 pour Anaïs • Navigation sécurisée
   </footer>
 
   <div class="modal" id="previewModal">
@@ -428,6 +428,29 @@
     let favorites = JSON.parse(localStorage.getItem('anais_wallpapers_favs') || '[]');
 
     updateFavCount();
+
+    // 🛡️ FILTRE ENFANT : Liste de mots-clés interdits (FR + EN) dans la recherche et dans les titres/catégories d'images
+    const blockedWords = [
+      'nu', 'nus', 'nue', 'nues', 'nude', 'nudity', 'naked', 'erotic', 'érotique',
+      'sex', 'sexe', 'sexy', 'porn', 'xxx', 'nsfw', 'adult', 'adulte', 'lingerie',
+      'bikini', 'underwear', 'sous-vêtement', 'breast', 'sein', 'seins', 'poitrine',
+      'fesse', 'butt', 'penis', 'vagina', 'genital', 'anatomie', 'anatomy', 'medical',
+      'médical', 'surgery', 'chirurgie', 'corpse', 'cadavre', 'dead', 'mort', 'gore',
+      'blood', 'sang', 'violence', 'violent', 'war', 'guerre', 'weapon', 'arme',
+      'gun', 'fusil', 'pistolet', 'knife', 'couteau', 'kill', 'tuer', 'murder',
+      'meurtre', 'suicide', 'drug', 'drogue', 'alcohol', 'alcool', 'cigarette',
+      'smoking', 'fumer', 'horror', 'horreur', 'scary', 'effrayant', 'demon', 'démon',
+      'skull', 'crâne', 'skeleton', 'squelette', 'torture', 'abuse', 'abus'
+    ];
+
+    function isTextSafe(text) {
+      if (!text) return true;
+      const lower = text.toLowerCase();
+      return !blockedWords.some(word => {
+        const regex = new RegExp(`(^|[^a-zà-ÿ])${word}([^a-zà-ÿ]|$)`, 'i');
+        return regex.test(lower);
+      });
+    }
 
     const frToEn = {
       'chat': 'cute cat', 'chats': 'cute cats', 'chaton': 'cute kitten', 'chatons': 'cute kittens',
@@ -510,6 +533,16 @@
 
     async function fetchWallpapers(reset = true) {
       showingFavorites = false;
+
+      // Vérification sécurité de la recherche saisie
+      if (!isTextSafe(currentQuery)) {
+        gallery.innerHTML = '';
+        loadMoreBtn.style.display = 'none';
+        statusMsg.style.display = 'block';
+        statusMsg.textContent = "🛡️ Ce mot est bloqué par le filtre enfant. Essaie plutôt : chaton, fleurs, étoiles ou plage ! ✨";
+        return;
+      }
+
       if (reset) {
         currentOffset = 0;
         gallery.innerHTML = '';
@@ -519,17 +552,21 @@
       }
 
       const translated = translateQuery(currentQuery);
-      // API directe de Wikimedia Commons (100% compatible GitHub Pages, sans proxy)
+
+      // Exclusion automatique des catégories sensibles directement dans la requête Wikimedia
+      const safeSearchQuery = `filetype:bitmap ${translated} -incategory:Nudity -incategory:Erotica -incategory:Human_anatomy -incategory:Medical_images -incategory:Violence -incategory:Weapons -incategory:War`;
+
       const endpoint = new URL('https://commons.wikimedia.org/w/api.php');
       endpoint.searchParams.set('action', 'query');
       endpoint.searchParams.set('generator', 'search');
-      endpoint.searchParams.set('gsrsearch', `filetype:bitmap ${translated}`);
+      endpoint.searchParams.set('gsrsearch', safeSearchQuery);
       endpoint.searchParams.set('gsrnamespace', '6');
-      endpoint.searchParams.set('gsrlimit', '24');
+      endpoint.searchParams.set('gsrlimit', '30');
       endpoint.searchParams.set('gsroffset', currentOffset);
-      endpoint.searchParams.set('prop', 'imageinfo');
+      endpoint.searchParams.set('prop', 'imageinfo|categories');
       endpoint.searchParams.set('iiprop', 'url|size');
       endpoint.searchParams.set('iiurlwidth', '800');
+      endpoint.searchParams.set('cllimit', '20');
       endpoint.searchParams.set('format', 'json');
       endpoint.searchParams.set('origin', '*');
 
@@ -547,7 +584,14 @@
 
         const pages = Object.values(data.query.pages);
         const validImages = pages
-          .filter(p => p.imageinfo && p.imageinfo[0])
+          .filter(p => {
+            if (!p.imageinfo || !p.imageinfo[0]) return false;
+            // Vérification du titre du fichier
+            if (!isTextSafe(p.title)) return false;
+            // Vérification des catégories de l'image
+            if (p.categories && p.categories.some(cat => !isTextSafe(cat.title))) return false;
+            return true;
+          })
           .map(p => {
             const info = p.imageinfo[0];
             return {
@@ -558,12 +602,11 @@
               height: info.height
             };
           })
-          // On garde uniquement les vraies photos/illustrations haute qualité (pas de petites icônes)
           .filter(img => img.width >= 800 && img.height >= 500);
 
         if (validImages.length === 0) {
           if (reset) {
-            statusMsg.textContent = `Pas de grand fond d'écran trouvé pour "${currentQuery}". Essaie un autre thème !`;
+            statusMsg.textContent = `Pas de fond d'écran adapté trouvé pour "${currentQuery}". Essaie un autre thème !`;
           }
           loadMoreBtn.style.display = 'none';
           return;
